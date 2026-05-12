@@ -1,0 +1,78 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.10'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.github.bjornvester.wsdl2java' version '2.0.2' 
+}
+
+group = 'com.sodep'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+// El plugin wsdl2java ya configura automáticamente el sourceSet
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	implementation 'org.springframework.boot:spring-boot-starter-web-services'
+	
+	// Dependencias para SOAP/JAX-WS
+	implementation('com.sun.xml.ws:jaxws-rt:4.0.2') {
+		exclude group: 'com.sun.xml.bind', module: 'jaxb-impl'
+	}
+	implementation 'jakarta.xml.ws:jakarta.xml.ws-api:4.0.1'
+	implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.1'
+	implementation 'com.sun.xml.bind:jaxb-impl:4.0.4'
+
+	// OpenAPI/Swagger - Versión 2.8.17 (Compatible con Spring Boot 3.5.x)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17'
+	
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'io.projectreactor:reactor-test'
+	testCompileOnly 'org.projectlombok:lombok'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+// CONFIGURACIÓN WSDL2JAVA - PARTE B DEL EJERCICIO
+wsdl2java {
+    // Directorio donde están los archivos WSDL (descargar manualmente el WSDL aquí)
+    wsdlDir.set(layout.projectDirectory.dir("src/main/resources/wsdl"))
+    
+    // Directorio donde se generarán las clases Java
+    generatedSourceDir.set(layout.buildDirectory.dir("generated/sources/wsdl2java/java"))
+    
+    // Paquete para las clases generadas
+    packageName.set("com.sodep.ejercicio_spring_001.soap.generated")
+    
+    // Incluir todos los archivos WSDL
+    includes.set(["**/*.wsdl"])
+    
+    // Usar Jakarta namespace (requerido para Spring Boot 3.x)
+    useJakarta.set(true)
+    
+    // Versión de CXF
+    cxfVersion.set("4.0.2")
+}
+
+// El plugin automáticamente configura la tarea de generación antes de compileJava
+
+// Configuración para manejar duplicados en el JAR
+tasks.withType(Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
