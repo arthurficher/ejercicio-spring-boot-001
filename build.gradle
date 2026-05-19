@@ -35,6 +35,8 @@ dependencies {
 
 	// OpenAPI/Swagger - Versión 2.8.17 (Compatible con Spring Boot 3.5.x)
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+	implementation 'com.oracle.database.jdbc:ojdbc11:23.3.0.23.09'
 	
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
@@ -43,6 +45,10 @@ dependencies {
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers:1.19.3'
+    testImplementation 'org.testcontainers:junit-jupiter:1.19.3'
+    testImplementation 'org.testcontainers:oracle-free:1.19.3'
 }
 
 // CONFIGURACIÓN WSDL2JAVA - PARTE B DEL EJERCICIO

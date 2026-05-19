@@ -23,6 +23,25 @@ public class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(RiskCalculationException.class)
+    public ResponseEntity<Map<String, String>> handleRiskCalculationException(RiskCalculationException ex) {
+        log.error("RiskCalculationException: {} - ErrorCode: {} - Details: {}", 
+            ex.getMessage(), ex.getErrorCode(), ex.getTechnicalDetails());
+        
+        // Determinar el código HTTP según el tipo de error
+        HttpStatus status = switch (ex.getErrorCode()) {
+            case "INVALID_USER_ID", "INVALID_COUNTRY_CODE" -> HttpStatus.BAD_REQUEST;
+            case "DB_ACCESS_ERROR", "SQL_ERROR" -> HttpStatus.SERVICE_UNAVAILABLE;
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        
+        return ResponseEntity.status(status).body(Map.of(
+            "error", ex.getMessage(),
+            "errorCode", ex.getErrorCode(),
+            "details", ex.getTechnicalDetails() != null ? ex.getTechnicalDetails() : "Sin detalles adicionales"
+        ));
+    }
+
     @ExceptionHandler(Exception.class) // Captura excepciones generales
     public ResponseEntity<Map<String, String>> handleGeneralException(Exception ex) {
         log.error("Excepción no manejada: {}", ex.getMessage(), ex);
